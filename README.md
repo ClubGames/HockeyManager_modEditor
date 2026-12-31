@@ -112,9 +112,14 @@ IndexedDB `hockey-mod-studio` (версия схемы 1), три хранили
 
 ### Публикация
 
-- **GitHub Pages** — готовый workflow `.github/workflows/deploy-pages.yml`: включите
-  *Settings → Pages → Source: GitHub Actions*, и каждый пуш в `main` будет собирать сайт с
-  `VITE_BASE=/<имя-репозитория>/`. Для ручной сборки: `VITE_BASE=/HockeyManager_modEditor/ npm run build`.
+- **GitHub Pages** — два способа, оба дают `https://<owner>.github.io/<repo>/`:
+  1. *Settings → Pages → Source: GitHub Actions* — тогда workflow `.github/workflows/deploy-pages.yml`
+     сам собирает и публикует сайт на каждый пуш в `main` (`VITE_BASE=/<имя-репозитория>/`).
+  2. Pages уже настроен как *Deploy from a branch → main / (root)*: в корне репозитория лежит
+     готовая статическая сборка (`index.html`, `assets/`, `examples/index.json`, `.nojekyll`),
+     поэтому редактор открывается сразу, без изменения настроек. Обновить её после правок:
+     `npm run publish:root` (собирает с нужным `base` и копирует файлы в корень) и закоммитить.
+- Для ручной сборки под другой путь: `VITE_BASE=/<путь>/ npm run build`.
 - **Netlify** — build command `npm run build`, publish directory `dist`, переменные не нужны.
 - Любой статический хостинг: положите содержимое `dist/` на CDN. Маршрутизация хэш-фрагментная,
   поэтому настройка fallback на `index.html` не требуется.

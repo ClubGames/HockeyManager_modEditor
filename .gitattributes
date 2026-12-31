@@ -1,0 +1,4 @@
+# Static build published to the repository root for GitHub Pages (branch / root source).
+index.html linguist-generated=true
+assets/** linguist-generated=true
+examples/index.json linguist-generated=true
