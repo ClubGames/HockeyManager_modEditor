@@ -3804,6 +3804,13 @@ html {
   .hero-title {
     font-size: clamp(27px, 8.2vw, 34px);
   }
+  .page-title,
+  .overview-title {
+    font-size: 21px;
+  }
+  .overview-headline {
+    min-width: 0;
+  }
   .hero-sub {
     font-size: 14px;
   }
