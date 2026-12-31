@@ -225,6 +225,7 @@ export default function SchedulePage({ initialTeamId }: { initialTeamId?: string
       <div className="schedule-layout">
         <Panel
           flush
+          className="list-panel list-panel-scroll schedule-panel"
           title="Матчи"
           subtitle={`${filtered.length} из ${games.length}`}
           icon="calendar"

@@ -60,7 +60,7 @@ interface EditorState {
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let toastSeq = 0;
 
-function scheduleSave(delay = 900) {
+function scheduleSave(delay = 1400) {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;

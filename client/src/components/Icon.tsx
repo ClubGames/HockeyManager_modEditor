@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import { memo, type SVGProps } from 'react';
 
 const PATHS: Record<string, string> = {
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -52,7 +52,7 @@ interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   size?: number;
 }
 
-export function Icon({ name, size = 18, ...rest }: IconProps) {
+export const Icon = memo(function Icon({ name, size = 18, ...rest }: IconProps) {
   const d = PATHS[name] || PATHS.info;
   return (
     <svg
@@ -70,7 +70,7 @@ export function Icon({ name, size = 18, ...rest }: IconProps) {
       <path d={d} />
     </svg>
   );
-}
+});
 
 export function HexagonLogo({ size = 40, colors = ['#5cc8ff', '#ff7a45'] }: { size?: number; colors?: string[] }) {
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useEditor } from '../store';
 import { cn, imageUrl } from '../utils';
 
@@ -9,7 +9,7 @@ export function initials(name: unknown): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-export function TeamLogo({
+export const TeamLogo = memo(function TeamLogo({
   team,
   size = 'md',
   projectId,
@@ -43,9 +43,9 @@ export function TeamLogo({
       )}
     </div>
   );
-}
+});
 
-export function PlayerFace({
+export const PlayerFace = memo(function PlayerFace({
   player,
   size = 'sm',
   className,
@@ -74,7 +74,7 @@ export function PlayerFace({
       className={cn(size === 'lg' ? 'player-face' : 'face-thumb', className)}
     />
   );
-}
+});
 
 export function useTeamMap() {
   const teams = useEditor((s) => s.docs.roster?.teams) as any[] | undefined;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../store';
 import { getBackend } from '../backend';
 import { goHome, goProject, projectPath } from '../router';
@@ -182,9 +182,12 @@ export default function ProjectShell({
     return () => window.removeEventListener('keydown', handler);
   }, [saveNow, undo, redo]);
 
+  // Validation is expensive (693 players + schedule), so it runs on a deferred
+  // copy of the documents: typing in the editors stays responsive.
+  const deferredDocs = useDeferredValue(docs);
   const checks = useMemo(
-    () => runChecks({ docs, files, meta, parseErrors }),
-    [docs, files, meta, parseErrors],
+    () => runChecks({ docs: deferredDocs, files, meta, parseErrors }),
+    [deferredDocs, files, meta, parseErrors],
   );
   const counts = useMemo(() => checkCounts(checks), [checks]);
 

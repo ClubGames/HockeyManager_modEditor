@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../store';
 import {
   Badge,
@@ -13,7 +13,7 @@ import {
 } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { TeamLogo } from '../components/shared';
-import { fmtNumber, isValidHex } from '../utils';
+import { fmtNumber, isValidHex, revealIfNeeded } from '../utils';
 
 interface Kit {
   jersey?: string;
@@ -100,6 +100,12 @@ export default function UniformsPage({ initialTeamId }: { initialTeamId?: string
   const teams: any[] = Array.isArray(roster?.teams) ? roster.teams : [];
   const kits = uniforms?.teams && typeof uniforms.teams === 'object' ? uniforms.teams : {};
   const [selectedId, setSelectedId] = useState<string>(initialTeamId || teams[0]?.id || '');
+
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    revealIfNeeded(detailRef.current);
+  }, [selectedId]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -244,7 +250,7 @@ export default function UniformsPage({ initialTeamId }: { initialTeamId?: string
           </div>
         </Panel>
 
-        <div className="stack">
+        <div className="stack detail-panel" ref={detailRef}>
           {team ? (
             <Panel
               title={
