@@ -1,4 +1,4 @@
-import { api } from './api';
+import { getBackend } from './backend';
 
 export const cn = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -11,7 +11,7 @@ export function imageUrl(projectId: string | null | undefined, ref: unknown): st
   if (/^(https?:|data:|blob:)/i.test(ref)) return ref;
   const clean = ref.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
   if (!projectId) return null;
-  return api.assetUrl(projectId, clean);
+  return getBackend().assetUrl(projectId, clean);
 }
 
 /** Normalise a mod-relative file reference. */

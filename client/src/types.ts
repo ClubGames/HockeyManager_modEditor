@@ -28,6 +28,8 @@ export interface ProjectMeta {
   files: number;
   bytes: number;
   original: boolean;
+  /** True when the user renamed the project manually. */
+  customName?: boolean;
 }
 
 export interface Bundle {

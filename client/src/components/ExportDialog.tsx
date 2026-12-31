@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { getBackend } from '../backend';
 import { useEditor } from '../store';
 import { fmtBytes, fmtNumber, withCount } from '../utils';
 import { Button, Modal } from './ui';
@@ -37,12 +37,7 @@ export function ExportDialog({
     setPreparing(true);
     try {
       if (saveState !== 'saved') await saveNow();
-      const a = document.createElement('a');
-      a.href = api.exportUrl(meta.id);
-      a.download = '';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      await getBackend().downloadExport(meta.id);
       notify('success', 'Экспорт ZIP начался');
       onClose();
     } catch (err: any) {
