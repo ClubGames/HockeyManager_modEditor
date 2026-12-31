@@ -17,7 +17,8 @@
     "prebuild": "npm run examples",
     "build:static": "npm run examples && vite build",
     "dev:static": "vite",
-    "smoke:local": "node scripts/smoke-local-backend.mjs"
+    "smoke:local": "node scripts/smoke-local-backend.mjs",
+    "publish:root": "node scripts/publish-pages-root.mjs"
   },
   "dependencies": {
     "express": "^4.21.2",
