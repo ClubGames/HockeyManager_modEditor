@@ -347,6 +347,15 @@ export default function FilesPage() {
               icon={selectedIsImage ? 'image' : 'edit'}
               actions={
                 <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon="arrowLeft"
+                    className="only-mobile"
+                    onClick={() => document.querySelector('.file-tree')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  >
+                    К файлам
+                  </Button>
                   {selectedIsMarkdown ? (
                     <Segmented
                       size="sm"

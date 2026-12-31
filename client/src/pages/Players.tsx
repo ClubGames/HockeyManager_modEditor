@@ -68,8 +68,8 @@ const PlayerRow = memo(function PlayerRow({
       className={cn('is-clickable', isSelected && 'is-selected')}
       onClick={() => onOpen(teamId, player.id)}
     >
-      <td className="num">{player.number ?? '—'}</td>
-      <td>
+      <td className="num cell-number" data-label="№">{player.number ?? '—'}</td>
+      <td className="cell-main">
         <div className="player-cell">
           <PlayerFace player={player} />
           <div style={{ minWidth: 0 }}>
@@ -83,25 +83,25 @@ const PlayerRow = memo(function PlayerRow({
         </div>
       </td>
       {showTeam ? (
-        <td>
+        <td data-label="Команда">
           <span style={{ whiteSpace: 'nowrap' }}>{teamName}</span>
         </td>
       ) : null}
-      <td>
+      <td data-label="Позиция">
         <span className={`pos-chip pos-${player.position || ''}`}>{player.position || '—'}</span>
       </td>
-      <td className="num">{player.age ?? '—'}</td>
-      <td className="num">
+      <td className="num" data-label="Возраст">{player.age ?? '—'}</td>
+      <td className="num" data-label="OVR">
         <span
           className={`ovr ${(player.overall || 0) >= 88 ? 'ovr-elite' : (player.overall || 0) >= 80 ? 'ovr-high' : ''}`}
         >
           {player.overall ?? '—'}
         </span>
       </td>
-      <td className="num">{player.potential ?? '—'}</td>
-      <td className={`num salary ${highSalary ? 'salary-high' : ''}`}>{fmtMoney(salary)}</td>
-      <td className="num">{player.contract?.years ?? '—'}</td>
-      <td>
+      <td className="num cell-secondary" data-label="Потенциал">{player.potential ?? '—'}</td>
+      <td className={`num salary ${highSalary ? 'salary-high' : ''}`} data-label="Зарплата">{fmtMoney(salary)}</td>
+      <td className="num cell-secondary" data-label="Лет">{player.contract?.years ?? '—'}</td>
+      <td className="cell-actions">
         <div className="row-actions" onClick={(e) => e.stopPropagation()}>
           <IconButton icon="edit" label="Открыть карточку" size="sm" onClick={() => onOpen(teamId, player.id)} />
           <IconButton
@@ -381,7 +381,7 @@ export default function PlayersPage() {
 
         {visible.length ? (
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table data-table-cards">
               <thead>
                 <tr>
                   <th style={{ width: 44 }}>№</th>

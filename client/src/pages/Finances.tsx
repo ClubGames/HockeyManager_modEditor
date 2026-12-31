@@ -235,7 +235,7 @@ export default function FinancesPage() {
           actions={<SearchInput value={query} onChange={setQuery} placeholder="Поиск клуба…" />}
         >
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table data-table-cards">
               <thead>
                 <tr>
                   <th>Клуб</th>
@@ -254,7 +254,7 @@ export default function FinancesPage() {
                   const under = leagueFloor > 0 && payroll > 0 && payroll < leagueFloor;
                   return (
                     <tr key={team.id}>
-                      <td>
+                      <td className="cell-main">
                         <div className="player-cell">
                           <TeamLogo team={team} size="sm" />
                           <div style={{ minWidth: 0 }}>
@@ -263,12 +263,12 @@ export default function FinancesPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="num salary">
+                      <td className="num salary" data-label="Ведомость">
                         {fmtMoney(payroll)}
                         {over ? <Badge tone="danger" className="ml-tiny">cap</Badge> : null}
                       </td>
-                      <td className="num">{fmtMoney(cap)}</td>
-                      <td>
+                      <td className="num" data-label="Потолок">{fmtMoney(cap)}</td>
+                      <td data-label="Заполнение">
                         <div className="cap-cell">
                           <div className="cap-labels">
                             <span>{cap ? `${Math.round((payroll / cap) * 100)}%` : '—'}</span>
@@ -277,12 +277,12 @@ export default function FinancesPage() {
                           <ProgressBar value={payroll} max={cap || 1} tone={over ? 'danger' : under ? 'warning' : 'success'} height={5} />
                         </div>
                       </td>
-                      <td className="num" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-soft)' }}>
+                      <td className="num" data-label="Остаток" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-soft)' }}>
                         {fmtMoney(delta)}
                       </td>
-                      <td className="num">{fmtMoney(salaryBudget)}</td>
-                      <td className="num">{fmtMoney(budget)}</td>
-                      <td>
+                      <td className="num" data-label="Salary budget">{fmtMoney(salaryBudget)}</td>
+                      <td className="num" data-label="Бюджет">{fmtMoney(budget)}</td>
+                      <td className="cell-actions">
                         <div className="row-actions">
                           <IconButton icon="edit" label="Изменить бюджет" size="sm" onClick={() => setEditTeamId(team.id)} />
                         </div>

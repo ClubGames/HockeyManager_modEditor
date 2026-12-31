@@ -261,15 +261,26 @@ export default function UniformsPage({ initialTeamId }: { initialTeamId?: string
               subtitle={kit ? 'Настроенные комплекты' : 'Форма ещё не создана'}
               icon="shirt"
               actions={
-                kit ? (
-                  <Button variant="secondary" size="sm" icon="plus" onClick={addAlternate}>
-                    Альтернативный комплект
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon="arrowLeft"
+                    className="only-mobile"
+                    onClick={() => document.querySelector('.uniforms-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  >
+                    Команды
                   </Button>
-                ) : (
-                  <Button variant="primary" size="sm" icon="plus" onClick={createKit}>
-                    Создать комплект
-                  </Button>
-                )
+                  {kit ? (
+                    <Button variant="secondary" size="sm" icon="plus" onClick={addAlternate}>
+                      Альтернативный комплект
+                    </Button>
+                  ) : (
+                    <Button variant="primary" size="sm" icon="plus" onClick={createKit}>
+                      Создать комплект
+                    </Button>
+                  )}
+                </>
               }
             >
               <div className="jersey-stage">
