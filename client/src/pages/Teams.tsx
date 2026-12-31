@@ -787,7 +787,7 @@ function TeamDetail({ teamId }: { teamId: string }) {
           >
             {players.length ? (
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data-table data-table-cards">
                   <thead>
                     <tr>
                       <th style={{ width: 44 }}>№</th>
@@ -804,30 +804,30 @@ function TeamDetail({ teamId }: { teamId: string }) {
                   <tbody>
                     {players.map((player) => (
                       <tr key={player.id} className="is-clickable" onClick={() => setPlayerId(player.id)}>
-                        <td className="num">
+                        <td className="num cell-number" data-label="№">
                           <span className="tnum">{player.number ?? '—'}</span>
                         </td>
-                        <td>
+                        <td className="cell-main">
                           <div className="player-cell">
                             <span className="player-name">{player.name || player.id}</span>
                             {player.inVhl ? <Badge tone="violet">ВХЛ</Badge> : null}
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Позиция">
                           <span className={`pos-chip pos-${player.position || ''}`}>{player.position || '—'}</span>
                         </td>
-                        <td className="num">{player.age ?? '—'}</td>
-                        <td className="num">
+                        <td className="num" data-label="Возраст">{player.age ?? '—'}</td>
+                        <td className="num" data-label="OVR">
                           <span
                             className={`ovr ${(player.overall || 0) >= 88 ? 'ovr-elite' : (player.overall || 0) >= 80 ? 'ovr-high' : ''}`}
                           >
                             {player.overall ?? '—'}
                           </span>
                         </td>
-                        <td className="num">{player.potential ?? '—'}</td>
-                        <td className="num salary">{fmtMoney(player.contract?.salary)}</td>
-                        <td className="num">{player.contract?.years ?? '—'}</td>
-                        <td>
+                        <td className="num cell-secondary" data-label="Потенциал">{player.potential ?? '—'}</td>
+                        <td className="num salary" data-label="Зарплата">{fmtMoney(player.contract?.salary)}</td>
+                        <td className="num cell-secondary" data-label="Лет">{player.contract?.years ?? '—'}</td>
+                        <td className="cell-actions">
                           <div className="row-actions" onClick={(e) => e.stopPropagation()}>
                             <IconButton icon="edit" label="Открыть" size="sm" onClick={() => setPlayerId(player.id)} />
                             <IconButton

@@ -3747,3 +3747,285 @@ details.advanced > summary:hover {
 .data-table tbody tr.is-selected {
   background: rgba(86, 216, 255, 0.1);
 }
+
+/* ============================================================
+   MOBILE POLISH
+   ============================================================ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.only-mobile {
+  display: none !important;
+}
+
+/* Touch devices have no hover: row actions must always be visible. */
+@media (hover: none) {
+  .row-actions,
+  .game-actions,
+  .coach-actions {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .only-mobile {
+    display: inline-flex !important;
+  }
+
+  /* ---------- readable typography ---------- */
+  .page-sub {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .panel-title {
+    font-size: 15.5px;
+  }
+  .panel-subtitle {
+    font-size: 13px;
+  }
+  .help-text,
+  .dash-footnote,
+  .kv-key,
+  .kv-value {
+    font-size: 12.5px;
+  }
+  .data-table {
+    font-size: 13.5px;
+  }
+  .player-name {
+    font-size: 14px;
+  }
+  .player-sub {
+    font-size: 12px;
+  }
+  .hero-title {
+    font-size: clamp(27px, 8.2vw, 34px);
+  }
+  .hero-sub {
+    font-size: 14px;
+  }
+  .team-hero {
+    padding: 18px;
+    gap: 14px;
+  }
+  .team-hero-name {
+    font-size: 21px;
+  }
+  .team-hero-stats {
+    gap: 14px 18px;
+  }
+  .finance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .players-summary {
+    gap: 8px 14px;
+    font-size: 12.5px;
+  }
+  .players-filters .filter-select,
+  .table-toolbar .filter-select {
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* iOS zooms the page when a field below 16px gets focus. */
+  .input,
+  .select,
+  textarea.editor {
+    font-size: 16px;
+  }
+  .field-label {
+    font-size: 12.5px;
+  }
+
+  /* ---------- touch targets ---------- */
+  .btn {
+    height: 42px;
+    font-size: 14px;
+  }
+  .btn-sm {
+    height: 36px;
+    font-size: 13px;
+  }
+  .btn-icon-only {
+    width: 42px;
+  }
+  .btn-icon-only.btn-sm {
+    width: 36px;
+  }
+  .file-item {
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+  .team-filter-item {
+    min-height: 40px;
+  }
+  .mobile-nav {
+    padding: 8px 10px;
+    gap: 6px;
+    /* blur on a sticky bar repaints the whole strip on every scroll frame */
+    backdrop-filter: none;
+    background: rgba(8, 13, 19, 0.98);
+  }
+  .mobile-nav a {
+    font-size: 13.5px;
+    padding: 9px 12px;
+  }
+  .segmented button {
+    min-height: 34px;
+    font-size: 12.8px;
+  }
+  .panel-body {
+    padding: 15px;
+  }
+  .drawer-body {
+    padding: 16px 14px;
+  }
+  .game-team {
+    font-size: 13px;
+  }
+  .search-clear {
+    width: 30px;
+    height: 30px;
+  }
+  .row-actions {
+    gap: 2px;
+  }
+
+  /* ---------- wide tables become readable cards ---------- */
+  .data-table-cards,
+  .data-table-cards tbody,
+  .data-table-cards tr,
+  .data-table-cards td {
+    display: block;
+    width: auto;
+  }
+  .data-table-cards thead {
+    display: none;
+  }
+  .data-table-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin: 0;
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    transition: none;
+  }
+  .data-table-cards tbody tr:hover {
+    background: transparent;
+  }
+  .data-table-cards tbody td {
+    padding: 0;
+    border: none;
+    color: var(--text-soft);
+    text-align: left;
+  }
+  .data-table-cards tbody td.cell-main {
+    grid-column: 1 / -1;
+  }
+  .data-table-cards tbody td.cell-number,
+  .data-table-cards tbody td.cell-secondary {
+    display: none;
+  }
+  .data-table-cards tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+  .data-table-cards tbody td.num {
+    text-align: left;
+  }
+  .data-table-cards tbody td.cell-actions {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+  .data-table-cards tbody td.cell-actions .row-actions {
+    justify-content: flex-end;
+    opacity: 1;
+  }
+  .data-table-cards .cap-cell {
+    min-width: 0;
+  }
+  .data-table-cards .cap-labels {
+    font-size: 11.5px;
+  }
+
+  /* secondary hints were tuned for desktop; raise contrast on small screens */
+  .player-sub,
+  .help-text,
+  .dash-footnote,
+  .kv-key,
+  .file-item-size,
+  .game-vs,
+  .day-weekday,
+  .day-count,
+  .metric-label,
+  .field-hint {
+    color: var(--muted);
+  }
+
+  /* ---------- chrome, safe areas ---------- */
+  .content {
+    padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+  }
+  .dash {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .drawer {
+    height: 100dvh;
+  }
+  .drawer-foot {
+    padding-bottom: calc(13px + env(safe-area-inset-bottom));
+  }
+  .modal {
+    max-height: calc(100dvh - 20px);
+  }
+  .overlay {
+    padding: 10px;
+  }
+  .toasts {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+  .toast {
+    font-size: 13.5px;
+  }
+}
+
+/* Phones: home/away on two lines instead of two squeezed columns. */
+@media (max-width: 560px) {
+  .game-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "home actions"
+      "away actions";
+    row-gap: 2px;
+    padding: 10px 12px;
+  }
+  .game-row .game-team.is-home {
+    grid-area: home;
+  }
+  .game-row .game-team:not(.is-home) {
+    grid-area: away;
+  }
+  .game-row .game-vs {
+    display: none;
+  }
+  .game-row .game-actions {
+    grid-area: actions;
+    align-self: center;
+  }
+  .game-row .game-actions .btn-icon-only {
+    width: 36px;
+  }
+}

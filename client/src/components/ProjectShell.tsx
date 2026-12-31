@@ -158,6 +158,12 @@ export default function ProjectShell({
     if (page && !VALID_PAGES.has(page)) goProject(projectId, 'overview');
   }, [page, projectId]);
 
+  // Keep the active section visible in the horizontally scrollable mobile nav.
+  useEffect(() => {
+    const active = document.querySelector<HTMLElement>('.mobile-nav a.is-active');
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [page]);
+
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
