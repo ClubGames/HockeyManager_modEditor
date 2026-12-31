@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../store';
-import { api } from '../api';
+import { getBackend } from '../backend';
 import { goHome, goProject, projectPath } from '../router';
 import { cn, fmtBytes, imageUrl, relativeTime, withCount } from '../utils';
 import { runChecks, checkCounts } from '../validation';
@@ -237,7 +237,7 @@ export default function ProjectShell({
     setDuplicating(true);
     try {
       if (saveState === 'idle' || saveState === 'saving') await saveNow();
-      const res = await api.duplicate(projectId);
+      const res = await getBackend().duplicate(projectId);
       notify('success', 'Создана копия проекта');
       goProject(res.meta.id);
     } catch (err: any) {
@@ -249,7 +249,7 @@ export default function ProjectShell({
 
   const handleReset = async () => {
     try {
-      await api.reset(projectId);
+      await getBackend().reset(projectId);
       resetHistory();
       await reload();
       notify('success', 'Проект восстановлен из исходного архива');
@@ -260,7 +260,7 @@ export default function ProjectShell({
 
   const handleDelete = async () => {
     try {
-      await api.remove(projectId);
+      await getBackend().remove(projectId);
       useEditor.setState({ projectId: null, meta: null });
       notify('success', 'Проект удалён');
       goHome();
@@ -273,7 +273,7 @@ export default function ProjectShell({
     const name = renameValue.trim();
     if (!name) return;
     try {
-      const res = await api.rename(projectId, name);
+      const res = await getBackend().rename(projectId, name);
       useEditor.setState({ meta: { ...meta, ...res.meta } });
       setRenameOpen(false);
       notify('success', 'Проект переименован');
@@ -282,13 +282,13 @@ export default function ProjectShell({
     }
   };
 
-  const handleDownload = () => {
-    const a = document.createElement('a');
-    a.href = api.exportUrl(projectId);
-    a.download = '';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  const handleDownload = async () => {
+    try {
+      if (saveState === 'idle' || saveState === 'saving') await saveNow();
+      await getBackend().downloadExport(projectId);
+    } catch (err: any) {
+      notify('error', err?.message || 'Не удалось выгрузить мод');
+    }
   };
 
   const pages: Record<string, JSX.Element> = {

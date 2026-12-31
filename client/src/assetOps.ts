@@ -1,4 +1,4 @@
-import { api } from './api';
+import { getBackend } from './backend';
 import { useEditor } from './store';
 import { extname } from './utils';
 
@@ -12,7 +12,7 @@ export function toProjectPath(rel: string): string {
 export async function uploadModFile(relPath: string, file: File | Blob): Promise<string> {
   const { projectId, refreshFiles } = useEditor.getState();
   if (!projectId) throw new Error('Проект не открыт');
-  await api.upload(projectId, file, toProjectPath(relPath));
+  await getBackend().upload(projectId, file, toProjectPath(relPath));
   await refreshFiles();
   return relPath;
 }

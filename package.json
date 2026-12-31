@@ -11,7 +11,13 @@
     "build": "vite build",
     "start": "NODE_ENV=production node server/index.js",
     "preview": "npm run build && npm start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "examples": "node scripts/sync-examples.mjs",
+    "predev": "npm run examples",
+    "prebuild": "npm run examples",
+    "build:static": "npm run examples && vite build",
+    "dev:static": "vite",
+    "smoke:local": "node scripts/smoke-local-backend.mjs"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -28,6 +34,8 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
+    "esbuild": "^0.21.5",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^5.7.2",
     "vite": "^5.4.11"
   },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api';
+import { getBackend, isLocalMode } from '../backend';
 import type { ProjectMeta } from '../types';
 import { goProject, navigate } from '../router';
 import {
@@ -13,12 +13,9 @@ import { Button, ConfirmDialog, FileDrop, IconButton, Modal, Toasts } from '../c
 import { HexagonLogo, Icon } from '../components/Icon';
 
 function downloadProject(id: string) {
-  const a = document.createElement('a');
-  a.href = api.exportUrl(id);
-  a.download = '';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  void getBackend()
+    .downloadExport(id)
+    .catch(() => undefined);
 }
 
 function ProjectCard({
@@ -96,6 +93,7 @@ function ProjectCard({
 }
 
 export default function Dashboard() {
+  const local = isLocalMode();
   const [projects, setProjects] = useState<ProjectMeta[]>([]);
   const [examples, setExamples] = useState<{ name: string; size: number }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -106,7 +104,7 @@ export default function Dashboard() {
 
   const loadProjects = useCallback(async () => {
     try {
-      const res = await api.listProjects();
+      const res = await getBackend().listProjects();
       setProjects(res.projects);
       setError(null);
     } catch (err: any) {
@@ -118,7 +116,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     void loadProjects();
-    api
+    getBackend()
       .examples()
       .then((res) => setExamples(res.examples))
       .catch(() => setExamples([]));
@@ -130,7 +128,7 @@ export default function Dashboard() {
     setImporting(file.name);
     setError(null);
     try {
-      const res = await api.importProject(file);
+      const res = await getBackend().importProject(file);
       goProject(res.meta.id);
     } catch (err: any) {
       setError(err?.message || 'Не удалось импортировать мод');
@@ -142,7 +140,7 @@ export default function Dashboard() {
     setImporting(name);
     setError(null);
     try {
-      const res = await api.importExample(name);
+      const res = await getBackend().importExample(name);
       goProject(res.meta.id);
     } catch (err: any) {
       setError(err?.message || 'Не удалось загрузить демо-мод');
@@ -152,7 +150,7 @@ export default function Dashboard() {
 
   const handleDuplicate = async (project: ProjectMeta) => {
     try {
-      const res = await api.duplicate(project.id);
+      const res = await getBackend().duplicate(project.id);
       await loadProjects();
       goProject(res.meta.id);
     } catch (err: any) {
@@ -163,7 +161,7 @@ export default function Dashboard() {
   const handleDelete = async () => {
     if (!deleting) return;
     try {
-      await api.remove(deleting.id);
+      await getBackend().remove(deleting.id);
       setProjects((list) => list.filter((p) => p.id !== deleting.id));
     } catch (err: any) {
       setError(err?.message || 'Не удалось удалить проект');
@@ -182,6 +180,11 @@ export default function Dashboard() {
             </div>
           </a>
           <div className="inline-actions">
+            {local ? (
+              <span className="badge badge-info" title="Проекты хранятся в IndexedDB этого браузера. Для переноса используйте экспорт ZIP.">
+                <Icon name="save" size={13} /> Локальный режим
+              </span>
+            ) : null}
             <Button variant="ghost" icon="info" onClick={() => setAboutOpen(true)}>
               О редакторе
             </Button>
@@ -202,8 +205,9 @@ export default function Dashboard() {
               </h1>
               <p className="hero-sub">
                 Загрузите ZIP с ролями, календарём и формами — редактируйте составы, финансы, дизайн и
-                календарь в удобном интерфейсе. Изменения <strong>автоматически сохраняются на сервере</strong>,
-                а готовый мод выгружается обратно в ZIP.
+                календарь в удобном интерфейсе. Изменения{' '}
+                <strong>автоматически сохраняются {local ? 'в этом браузере' : 'на сервере'}</strong>, а готовый
+                мод выгружается обратно в ZIP.
               </p>
               <div className="hero-actions">
                 <Button variant="primary" size="lg" icon="upload" onClick={() => document.querySelector<HTMLInputElement>('.dropzone input[type=file]')?.click()}>
@@ -240,7 +244,11 @@ export default function Dashboard() {
                 </span>
                 <div>
                   <strong>Продолжите позже</strong>
-                  <span>Проекты хранятся на сервере — вернитесь к работе с любого устройства.</span>
+                  <span>
+                    {local
+                      ? 'Проекты хранятся в этом браузере (IndexedDB) — закрывайте вкладку и возвращайтесь.'
+                      : 'Проекты хранятся на сервере — вернитесь к работе с любого устройства.'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -265,7 +273,7 @@ export default function Dashboard() {
           {examples.length ? (
             <div className="demo-row" style={{ marginTop: 14 }}>
               <span className="muted" style={{ fontSize: 12.5 }}>
-                Демо-архивы на сервере:
+                {local ? 'Демо-архивы рядом с сайтом:' : 'Демо-архивы на сервере:'}
               </span>
               {examples.map((example) => (
                 <button
@@ -294,10 +302,12 @@ export default function Dashboard() {
           <div className="section-head">
             <div>
               <h2 className="section-title">
-                <Icon name="folder" size={17} /> Проекты на сайте
+                <Icon name="folder" size={17} /> Проекты
               </h2>
               <p className="section-sub">
-                Сохранены на сервере — открывайте и продолжайте редактирование в любое время
+                {local
+                  ? 'Сохранены в этом браузере — открывайте и продолжайте редактирование в любое время'
+                  : 'Сохранены на сервере — открывайте и продолжайте редактирование в любое время'}
               </p>
             </div>
             {projects.length ? (

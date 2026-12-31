@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { applyPatches, enablePatches, produceWithPatches, type Patch } from 'immer';
-import { api } from './api';
+import { getBackend } from './backend';
 import type { Bundle, DocKey, FileEntry, Paths, ProjectMeta, SaveState } from './types';
 
 enablePatches();
@@ -106,7 +106,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     if (get().projectId === id && get().meta) return;
     set({ loading: true, loadError: null });
     try {
-      const bundle: Bundle = await api.getProject(id);
+      const bundle: Bundle = await getBackend().getProject(id);
       if (saveTimer) {
         clearTimeout(saveTimer);
         saveTimer = null;
@@ -142,7 +142,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   reload: async () => {
     const id = get().projectId;
     if (!id) return;
-    const bundle = await api.getProject(id);
+    const bundle = await getBackend().getProject(id);
     set({
       meta: bundle.meta,
       docs: {
@@ -333,7 +333,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     const startedRevision = state.revision;
     set({ saveState: 'saving', saveError: null });
     try {
-      const res = await api.saveDocs(id, payload);
+      const res = await getBackend().saveDocs(id, payload);
       set((s) => {
         const clean = s.revision === startedRevision;
         const modFromServer =
@@ -363,7 +363,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     const id = get().projectId;
     if (!id) return;
     try {
-      const res = await api.getFiles(id);
+      const res = await getBackend().getFiles(id);
       set((s) => ({ files: res.files, meta: { ...s.meta, ...res.meta }, paths: res.paths }));
     } catch {
       /* silent */

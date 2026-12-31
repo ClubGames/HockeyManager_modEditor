@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api';
+import { getBackend } from '../backend';
 import { useEditor } from '../store';
 import type { DocKey } from '../types';
 import {
@@ -107,7 +107,7 @@ export default function FilesPage() {
     }
     setLoadingFile(true);
     try {
-      const res = await api.getFile(projectId, path);
+      const res = await getBackend().getFile(projectId, path);
       if (loadedPath.current === path) {
         setContent(res.content);
         if (path.endsWith('.json')) {
@@ -144,7 +144,7 @@ export default function FilesPage() {
     setSaving(true);
     setFileError(null);
     try {
-      await api.putFile(projectId, path, value);
+      await getBackend().putFile(projectId, path, value);
       const docKey = trackedPaths[path];
       if (docKey && path.endsWith('.json')) {
         try {
@@ -219,7 +219,7 @@ export default function FilesPage() {
   const removeFile = async () => {
     if (!projectId || !selected) return;
     try {
-      await api.deleteFile(projectId, selected);
+      await getBackend().deleteFile(projectId, selected);
       await refreshFiles();
       setSelected(null);
       setContent('');
@@ -232,7 +232,7 @@ export default function FilesPage() {
   const createFile = async () => {
     if (!projectId || !newFile.path.trim()) return;
     try {
-      await api.putFile(projectId, newFile.path.trim(), newFile.content);
+      await getBackend().putFile(projectId, newFile.path.trim(), newFile.content);
       await refreshFiles();
       setNewFileOpen(false);
       const path = newFile.path.trim();
@@ -357,13 +357,18 @@ export default function FilesPage() {
                       Форматировать
                     </Button>
                   ) : null}
-                  <a
-                    className="btn btn-secondary btn-sm"
-                    href={`${api.assetUrl(projectId, selectedFile.path)}&download=1`}
-                    download={basename(selectedFile.path)}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon="download"
+                    onClick={() => {
+                      void getBackend()
+                        .downloadFile(projectId, selectedFile.path)
+                        .catch((err: any) => notify('error', err?.message || 'Не удалось скачать файл'));
+                    }}
                   >
-                    <Icon name="download" size={15} /> Скачать
-                  </a>
+                    Скачать
+                  </Button>
                   <IconButton icon="trash" label="Удалить файл" size="sm" onClick={() => setDeleteOpen(true)} />
                 </>
               }
