@@ -222,6 +222,20 @@ export const plural = (n: number, one: string, few: string, many: string) => {
 
 export const withCount = (n: number, one: string, few: string, many: string) => `${n} ${plural(n, one, few, many)}`;
 
+/**
+ * On narrow screens list and detail columns stack vertically: after picking an
+ * item deep in a list, bring its editor panel into view instead of asking the
+ * user to scroll back up manually.
+ */
+export function revealIfNeeded(element: HTMLElement | null | undefined, offset = 84): void {
+  if (!element || typeof window === 'undefined') return;
+  const rect = element.getBoundingClientRect();
+  const viewport = window.innerHeight || document.documentElement.clientHeight || 0;
+  if (rect.top >= offset && rect.bottom <= viewport) return;
+  if (rect.top < offset && rect.bottom > 0 && rect.height > viewport * 0.8) return;
+  element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 export const downloadBlob = (blob: Blob, filename: string) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

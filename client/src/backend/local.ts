@@ -361,6 +361,8 @@ async function saveDocs(id: string, body: SaveDocsPayload): Promise<SaveDocsResu
     return doc;
   };
 
+  const rosterDoc = body.roster && typeof body.roster === 'object' ? asDocument(body.roster, 'roster.json') : null;
+
   if (body.mod && typeof body.mod === 'object') {
     mod = await writeJson(paths.mod, body.mod, 'mod.json');
     paths = resolvePaths(previous.root, mod, pathExists(map));
@@ -396,21 +398,33 @@ async function saveDocs(id: string, body: SaveDocsPayload): Promise<SaveDocsResu
     }
   }
 
+  // Fast path: the meta is derived from the documents we already have in memory,
+  // instead of re-reading and re-parsing every JSON file on each autosave.
   const fresh = await allFiles(id);
-  const nextMeta = mergeMeta(previous, await buildMeta(id, fresh, previous.root, {
-    sourceName: previous.sourceName,
-    name: previous.name,
-    customName: previous.customName,
-  }));
-  nextMeta.paths = paths;
+  const firstTeam = rosterDoc && Array.isArray(rosterDoc.teams) ? rosterDoc.teams[0] : null;
+  const stats = rosterDoc ? rosterStats(rosterDoc) : { teams: previous.teams, players: previous.players };
+  const nextMeta: ProjectMeta = {
+    ...previous,
+    name:
+      previous.customName || !body.mod
+        ? previous.name
+        : prettifyName(mod, previous.sourceName),
+    paths,
+    ...stats,
+    cover: rosterDoc ? pickCover(fresh.map((record) => record.path), previous.root, rosterDoc) : previous.cover,
+    accent:
+      rosterDoc && typeof firstTeam?.primaryColor === 'string' ? firstTeam.primaryColor : previous.accent,
+    files: fresh.length,
+    bytes: fresh.reduce((sum, record) => sum + record.size, 0),
+    updatedAt: mtime,
+  };
   await putMeta(nextMeta);
-  registerRecords(id, fresh);
   return {
     meta: nextMeta,
     paths,
     files: sortedEntries(fresh),
     mod,
-    updatedAt: nextMeta.updatedAt,
+    updatedAt: mtime,
   };
 }
 

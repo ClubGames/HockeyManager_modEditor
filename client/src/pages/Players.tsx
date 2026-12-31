@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useEditor } from '../store';
 import {
   Badge,
@@ -15,6 +15,7 @@ import { Icon } from '../components/Icon';
 import { PlayerFace } from '../components/shared';
 import { PlayerPanel, FREE_TEAM, POSITIONS } from '../components/PlayerPanel';
 import { AddPlayerModal, type NewPlayerValues } from '../components/AddPlayerModal';
+import { cn } from '../utils';
 import {
   fmtMoney,
   fmtNumber,
@@ -36,12 +37,92 @@ interface Row {
   team: any;
 }
 
+interface PlayerRowProps {
+  player: any;
+  teamId: string;
+  teamName: string;
+  showTeam: boolean;
+  leagueCap: number;
+  isSelected: boolean;
+  onOpen: (teamId: string, playerId: string) => void;
+  onDelete: (teamId: string, player: any, teamName: string) => void;
+}
+
+/* Memoised row: editing a player in the drawer re-renders only that row,
+   instead of the whole 120-row table. */
+const PlayerRow = memo(function PlayerRow({
+  player,
+  teamId,
+  teamName,
+  showTeam,
+  leagueCap,
+  isSelected,
+  onOpen,
+  onDelete,
+}: PlayerRowProps) {
+  const salary = Number(player.contract?.salary) || 0;
+  const highSalary = leagueCap ? salary > leagueCap * 0.15 : false;
+  const goalie = isGoalie(player.position);
+  return (
+    <tr
+      className={cn('is-clickable', isSelected && 'is-selected')}
+      onClick={() => onOpen(teamId, player.id)}
+    >
+      <td className="num">{player.number ?? '—'}</td>
+      <td>
+        <div className="player-cell">
+          <PlayerFace player={player} />
+          <div style={{ minWidth: 0 }}>
+            <div className="player-name">{player.name || player.id}</div>
+            <div className="player-sub">
+              {player.country || '—'}
+              {player.inVhl ? ' · ВХЛ' : ''}
+              {goalie ? ' · вратарь' : ''}
+            </div>
+          </div>
+        </div>
+      </td>
+      {showTeam ? (
+        <td>
+          <span style={{ whiteSpace: 'nowrap' }}>{teamName}</span>
+        </td>
+      ) : null}
+      <td>
+        <span className={`pos-chip pos-${player.position || ''}`}>{player.position || '—'}</span>
+      </td>
+      <td className="num">{player.age ?? '—'}</td>
+      <td className="num">
+        <span
+          className={`ovr ${(player.overall || 0) >= 88 ? 'ovr-elite' : (player.overall || 0) >= 80 ? 'ovr-high' : ''}`}
+        >
+          {player.overall ?? '—'}
+        </span>
+      </td>
+      <td className="num">{player.potential ?? '—'}</td>
+      <td className={`num salary ${highSalary ? 'salary-high' : ''}`}>{fmtMoney(salary)}</td>
+      <td className="num">{player.contract?.years ?? '—'}</td>
+      <td>
+        <div className="row-actions" onClick={(e) => e.stopPropagation()}>
+          <IconButton icon="edit" label="Открыть карточку" size="sm" onClick={() => onOpen(teamId, player.id)} />
+          <IconButton
+            icon="trash"
+            label="Удалить"
+            size="sm"
+            onClick={() => onDelete(teamId, player, teamName)}
+          />
+        </div>
+      </td>
+    </tr>
+  );
+});
+
 export default function PlayersPage() {
   const roster = useEditor((s) => s.docs.roster);
   const edit = useEditor((s) => s.edit);
   const notify = useEditor((s) => s.notify);
   const [tab, setTab] = useState<'roster' | 'free'>('roster');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [teamFilter, setTeamFilter] = useState('');
   const [position, setPosition] = useState('');
   const [sort, setSort] = useState<SortKey>('overall');
@@ -70,7 +151,7 @@ export default function PlayersPage() {
   }, [teams, freeAgents, tab]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     const list = rows.filter(({ player, teamName, teamId }) => {
       if (teamFilter && teamFilter !== teamId) return false;
       if (position && player.position !== position) return false;
@@ -93,7 +174,7 @@ export default function PlayersPage() {
       return String(av).localeCompare(String(bv), 'ru') * sortDir;
     });
     return sorted;
-  }, [rows, query, teamFilter, position, sort, sortDir]);
+  }, [rows, deferredQuery, teamFilter, position, sort, sortDir]);
 
   useEffect(() => {
     setLimit(PAGE_STEP);
@@ -125,6 +206,14 @@ export default function PlayersPage() {
       return Math.abs(calc - player.overall) > 0 ? count + 1 : count;
     }, 0);
   }, [rows]);
+
+  const openPlayer = useCallback((teamId: string, playerId: string) => {
+    setSelected({ teamId, playerId });
+  }, []);
+
+  const requestDelete = useCallback((teamId: string, player: any, teamName: string) => {
+    setDeleteTarget({ teamId, teamName, player, team: null });
+  }, []);
 
   const toggleSort = (key: SortKey) => {
     if (sort === key) setSortDir((dir) => (dir === 1 ? -1 : 1));
@@ -254,7 +343,7 @@ export default function PlayersPage() {
         </div>
       </div>
 
-      <Panel flush>
+      <Panel flush className="list-panel">
         <div className="table-toolbar">
           <SearchInput value={query} onChange={setQuery} placeholder="Имя, страна, команда, id…" />
           {tab === 'roster' ? (
@@ -316,64 +405,19 @@ export default function PlayersPage() {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((row) => {
-                  const { player } = row;
-                  const salary = Number(player.contract?.salary) || 0;
-                  const highSalary = leagueCap ? salary > leagueCap * 0.15 : false;
-                  const goalie = isGoalie(player.position);
-                  return (
-                    <tr
-                      key={`${row.teamId}-${player.id}`}
-                      className="is-clickable"
-                      onClick={() => setSelected({ teamId: row.teamId, playerId: player.id })}
-                    >
-                      <td className="num">{player.number ?? '—'}</td>
-                      <td>
-                        <div className="player-cell">
-                          <PlayerFace player={player} />
-                          <div style={{ minWidth: 0 }}>
-                            <div className="player-name">{player.name || player.id}</div>
-                            <div className="player-sub">
-                              {player.country || '—'}
-                              {player.inVhl ? ' · ВХЛ' : ''}
-                              {goalie ? ' · вратарь' : ''}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      {tab === 'roster' ? (
-                        <td>
-                          <span style={{ whiteSpace: 'nowrap' }}>{row.teamName}</span>
-                        </td>
-                      ) : null}
-                      <td>
-                        <span className={`pos-chip pos-${player.position || ''}`}>{player.position || '—'}</span>
-                      </td>
-                      <td className="num">{player.age ?? '—'}</td>
-                      <td className="num">
-                        <span
-                          className={`ovr ${(player.overall || 0) >= 88 ? 'ovr-elite' : (player.overall || 0) >= 80 ? 'ovr-high' : ''}`}
-                        >
-                          {player.overall ?? '—'}
-                        </span>
-                      </td>
-                      <td className="num">{player.potential ?? '—'}</td>
-                      <td className={`num salary ${highSalary ? 'salary-high' : ''}`}>{fmtMoney(salary)}</td>
-                      <td className="num">{player.contract?.years ?? '—'}</td>
-                      <td>
-                        <div className="row-actions" onClick={(e) => e.stopPropagation()}>
-                          <IconButton
-                            icon="edit"
-                            label="Открыть карточку"
-                            size="sm"
-                            onClick={() => setSelected({ teamId: row.teamId, playerId: player.id })}
-                          />
-                          <IconButton icon="trash" label="Удалить" size="sm" onClick={() => setDeleteTarget(row)} />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {visible.map((row) => (
+                  <PlayerRow
+                    key={`${row.teamId}-${row.player.id}`}
+                    player={row.player}
+                    teamId={row.teamId}
+                    teamName={row.teamName}
+                    showTeam={tab === 'roster'}
+                    leagueCap={leagueCap}
+                    isSelected={selected?.teamId === row.teamId && selected?.playerId === row.player.id}
+                    onOpen={openPlayer}
+                    onDelete={requestDelete}
+                  />
+                ))}
               </tbody>
             </table>
           </div>

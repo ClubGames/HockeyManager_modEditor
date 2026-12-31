@@ -228,6 +228,7 @@ export default function FinancesPage() {
 
         <Panel
           flush
+          className="list-panel"
           title="Клубы и зарплатные ведомости"
           subtitle={`${withCount(teams.length, 'клуб', 'клуба', 'клубов')} · сумма контрактов игроков`}
           icon="shield"

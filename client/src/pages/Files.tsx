@@ -23,6 +23,7 @@ import {
   imageUrl,
   isEditableText,
   isImage,
+  revealIfNeeded,
   safeJson,
 } from '../utils';
 import { uploadModFile } from '../assetOps';
@@ -53,6 +54,7 @@ export default function FilesPage() {
   const uploadInput = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedPath = useRef<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   const trackedPaths = useMemo(() => {
     const map: Record<string, DocKey> = {};
@@ -125,6 +127,10 @@ export default function FilesPage() {
       setLoadingFile(false);
     }
   };
+
+  useEffect(() => {
+    revealIfNeeded(detailRef.current);
+  }, [selected]);
 
   useEffect(() => {
     if (!selected && files.length) {
@@ -333,7 +339,7 @@ export default function FilesPage() {
           </div>
         </Panel>
 
-        <div className="stack">
+        <div className="stack detail-panel" ref={detailRef}>
           {selectedFile ? (
             <Panel
               title={<span className="file-preview-path">{selectedFile.path}</span>}
